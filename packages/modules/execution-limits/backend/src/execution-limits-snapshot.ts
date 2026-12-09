@@ -1,3 +1,4 @@
+import type { ResolvedProjectLimit } from '@n8n/api-types';
 import { LicenseState, Logger } from '@n8n/backend-common';
 import { Publisher } from '@n8n/backend-services';
 import { Time } from '@n8n/constants';
@@ -7,7 +8,7 @@ import { latestWins } from '@n8n/utils/promise/latest-wins';
 
 import { ExecutionLimitAssignmentRepository } from './execution-limit-assignment.repository';
 import { resolveProjectPolicies, toProjectLimits } from './execution-limit-rules';
-import type { ApplicableLimits, ExecutionLimits, ProjectLimits } from './execution-limits.types';
+import type { ApplicableLimits, ExecutionLimits } from './execution-limits.types';
 import type { UsageScope } from './execution-usage';
 
 export const REFRESH_INTERVAL_MS = 60 * Time.seconds.toMilliseconds;
@@ -25,7 +26,7 @@ export class LoadedLimits {
 	constructor(
 		/** `null` when there is no instance policy. */
 		private readonly instance: ExecutionLimits | null,
-		private readonly projects: ReadonlyMap<string, ProjectLimits>,
+		private readonly projects: ReadonlyMap<string, ResolvedProjectLimit>,
 	) {
 		const scopes: Array<{ scope: UsageScope; limit: ExecutionLimits }> = [];
 		if (instance && instance.maxExecutions !== null) {
@@ -46,7 +47,7 @@ export class LoadedLimits {
 	}
 
 	/** `null` when the project has no maximum. */
-	projectLimitOf(projectId: string): ProjectLimits | null {
+	projectLimitOf(projectId: string): ResolvedProjectLimit | null {
 		const limit = this.projects.get(projectId);
 		return limit?.maxExecutions === null ? null : (limit ?? null);
 	}

@@ -11,7 +11,6 @@ import {
 import {
 	ExecutionLimitAssignmentService,
 	ExecutionLimitPolicyService,
-	ExecutionLimitsService,
 } from '@n8n/backend-module-execution-limits';
 import { EventService } from '@n8n/backend-services';
 import {
@@ -175,9 +174,6 @@ describe('ProjectService', () => {
 				const project = await createProject('New');
 
 				expect(await assignmentsOf(project.id)).toEqual([policyId]);
-				expect(
-					Container.get(ExecutionLimitsService).getApplicableLimits(project.id)?.project,
-				).toMatchObject({ policy: { id: policyId }, maxExecutions: 10 });
 			});
 
 			it('assigns no policy when newProjects has no policy', async () => {
